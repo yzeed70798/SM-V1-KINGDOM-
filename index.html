@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>SM KINGDOM V1</title>
+    <style>
+        :root { --neon: #00d4ff; }
+        body { margin: 0; background: #000; color: #fff; font-family: sans-serif; text-align: center; }
+        
+        /* شاشة التحميل */
+        #loader { position: fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; display:flex; justify-content:center; align-items:center; }
+        .circle { width: 150px; height: 150px; border: 5px solid var(--neon); border-radius: 50%; box-shadow: 0 0 20px var(--neon); display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--neon); }
+
+        /* الهيدر والقائمة */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 2px solid var(--neon); }
+        .nav-btn { cursor: pointer; font-size: 1.5em; }
+        #menu { display: none; position: fixed; top: 0; width: 100%; height: 100%; background: #111; z-index: 1000; }
+        
+        .big-btn { width: 80%; padding: 20px; margin: 10px; border: 2px solid var(--neon); background: transparent; color: #fff; border-radius: 10px; cursor: pointer; }
+        .section { display: none; padding: 20px; }
+        .active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="circle">SM</div></div>
+
+    <header>
+        <div class="nav-btn" onclick="show('cart')">🛒 <span id="cart-count">0</span></div>
+        <div class="nav-btn" onclick="document.getElementById('menu').style.display='block'">☰</div>
+    </header>
+
+    <div id="menu">
+        <button class="big-btn" onclick="show('home'); document.getElementById('menu').style.display='none'">الرئيسية</button>
+        <button class="big-btn" onclick="show('apply'); document.getElementById('menu').style.display='none'">التفعيل</button>
+        <button class="big-btn" onclick="show('store'); document.getElementById('menu').style.display='none'">المتجر</button>
+    </div>
+
+    <div id="home" class="section active">
+        <h1>SM KINGDOM V1</h1>
+        <button class="big-btn" onclick="show('apply')">ابدأ التفعيل</button>
+    </div>
+
+    <!-- التفعيل -->
+    <div id="apply" class="section">
+        <h2 id="q-text">اسـمـك</h2>
+        <input type="text" id="q-input" style="width: 80%; padding: 10px;">
+        <button class="big-btn" onclick="nextQ()">التالي</button>
+    </div>
+
+    <!-- المتجر -->
+    <div id="store" class="section">
+        <h2>المتجر</h2>
+        <button class="big-btn" onclick="addCart('GOLD')">حزمة GOLD</button>
+        <button class="big-btn" onclick="addCart('PLATINUM')">حزمة PLATINUM</button>
+        <button class="big-btn" onclick="addCart('SM V1')">حزمة SM V1</button>
+    </div>
+
+    <!-- السلة -->
+    <div id="cart" class="section">
+        <h2>سلة المشتريات</h2>
+        <div id="cart-list"></div>
+        <button class="big-btn" onclick="checkout()">إتمام الدفع (أدخل اسم ديسكورد)</button>
+    </div>
+
+    <script>
+        // إخفاء التحميل
+        setTimeout(() => document.getElementById('loader').style.display = 'none', 2000);
+
+        let cart = [], answers = [], qIdx = 0;
+        const questions = ["اسـمـك", "عـمـرك", "اسـم شخـصيتك", "عـمـر شـخـصـيـتـك", "وصـف شخصـيتك", "معنى VDM", "معنى RDM", "موقف العسكري", "موقف جنائي", "موقف السطو", "اسم حسابك ديسكورد"];
+
+        function show(id) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+        function nextQ() {
+            answers.push(document.getElementById('q-input').value);
+            document.getElementById('q-input').value = "";
+            if (qIdx < questions.length - 1) { document.getElementById('q-text').innerText = questions[++qIdx]; }
+            else {
+                fetch('https://discord.com/api/webhooks/1508279388817457185/PVcx6Ws_2K5Xln9RqtH67AjeNDHRkze3edvP0TnXQmUpR2s0ZU97D9bq4R2hfOg__36Z', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: "تقديم جديد: " + answers.join(" | ")})
+                });
+                alert("تم إرسال طلب التفعيل");
+            }
+        }
+
+        function addCart(item) { cart.push(item); document.getElementById('cart-count').innerText = cart.length; alert("تمت الإضافة"); }
+
+        function checkout() {
+            let discord = prompt("أدخل اسم ديسكورد لإتمام الطلب:");
+            if (discord) {
+                fetch('https://discord.com/api/webhooks/1508279331019952178/flKj3D94Oxty_hbT7RX_vzenMX8jfygyXGlNZTclhC9YdlbSMHf_es2qLpGUBbK8d5FL', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: "طلب جديد من " + discord + ": " + cart.join(", ")})
+                });
+                alert("لإتمام الدفع، افتح تكت دعم فني، الطلب موجود لدينا في اللوق!");
+            }
+        }
+    </script>
+</body>
+</html>
